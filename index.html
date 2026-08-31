@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qibla — Quran, Prayer & Tasbih</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+:root{
+  --ground:#F6F2EA; --surface:#FFFFFF; --ink:#22302A; --muted:#6E7D74;
+  --accent:#2D6A4F; --accent2:#52B788; --gold:#C9A227; --line:#E3DCCB;
+  --tone0:#028090; --tone1:#7B1FA2; --tone2:#388E3C; --tone3:#D57F17;
+  --tone4:#C2185B; --tone5:#5C6BC0; --tone6:#26A69A; --tone7:#8D6E63;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --ground:#101A15; --surface:#18251E; --ink:#E9E4D8; --muted:#8CA096;
+         --accent:#52B788; --accent2:#2D6A4F; --line:#24382F; }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);
+  font-family:"Alegreya Sans",system-ui,sans-serif;font-size:17px;line-height:1.5}
+.ar{font-family:Amiri,serif;direction:rtl}
+header{background:linear-gradient(120deg,#1B4332,#2D6A4F,#52B788);color:#fff;
+  padding:14px 16px 0;position:sticky;top:0;z-index:20}
+header h1{margin:0;font-family:Amiri,serif;font-size:1.5rem}
+nav{display:flex;gap:4px;margin-top:10px;overflow-x:auto}
+nav button{background:none;border:none;color:#fff;opacity:.75;padding:10px 14px;
+  font:inherit;font-weight:700;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+nav button.on{opacity:1;border-color:#fff}
+main{max-width:760px;margin:0 auto;padding:16px}
+section{display:none}section.on{display:block}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;
+  padding:14px;margin-bottom:10px}
+.row{display:flex;align-items:center;gap:12px}
+.badge{width:36px;height:36px;border-radius:50%;color:#fff;display:flex;
+  align-items:center;justify-content:center;font-weight:700;flex:none}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0;margin-bottom:8px}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--ink);
+  border-radius:999px;padding:6px 14px;font:inherit;cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+input,select{font:inherit;padding:10px 12px;border:1px solid var(--line);
+  border-radius:10px;background:var(--surface);color:var(--ink);width:100%}
+button.primary{background:var(--accent);color:#fff;border:none;border-radius:10px;
+  padding:10px 16px;font:inherit;font-weight:700;cursor:pointer}
+button.ghost{background:none;border:1px solid var(--line);border-radius:10px;
+  padding:8px 12px;font:inherit;color:var(--ink);cursor:pointer}
+.muted{color:var(--muted);font-size:.9rem}
+.ayah-ar{font-size:26px;line-height:2;text-align:right}
+.ayah-ar span{cursor:pointer;border-radius:6px;padding:0 2px}
+.ayah-ar span:hover{background:color-mix(in srgb,var(--accent) 18%,transparent)}
+.playing{outline:2px solid var(--accent);outline-offset:2px}
+.divider{display:flex;align-items:center;gap:10px;margin:12px 0}
+.divider hr{flex:1;border:none;border-top:1px solid var(--accent)}
+.divider b{background:var(--accent);color:#fff;border-radius:999px;padding:4px 14px;font-size:.85rem}
+#sheet{position:fixed;left:0;right:0;bottom:-100%;background:var(--surface);
+  border-radius:18px 18px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.3);padding:22px;
+  transition:bottom .25s;z-index:40;max-width:760px;margin:0 auto;text-align:center}
+#sheet.on{bottom:0}
+.big-ar{font-family:Amiri,serif;font-size:40px}
+#dial{width:min(75vw,320px);height:min(75vw,320px);border-radius:50%;
+  background:var(--surface);border:4px solid var(--line);margin:16px auto;
+  display:flex;align-items:center;justify-content:center;position:relative;
+  transition:background .4s}
+#dial.hit{background:#2E7D32}
+#dial .kaaba{position:absolute;top:8px;left:50%;transform:translateX(-50%);font-size:44px}
+#needle{width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;
+  border-bottom:110px solid var(--accent);transform-origin:50% 100%;
+  position:absolute;top:calc(50% - 110px);transition:transform .15s}
+#dial.hit #needle{border-bottom-color:#fff}
+.big{font-size:2rem;font-weight:700;text-align:center}
+.huge{font-size:5rem;font-weight:700;text-align:center;margin:6px 0}
+#bead-track{height:70px;position:relative;margin:18px 8px}
+#bead-track .string{position:absolute;top:33px;left:0;right:0;height:4px;
+  background:var(--gold);opacity:.5;border-radius:2px}
+#bead{width:54px;height:54px;border-radius:50%;position:absolute;top:8px;left:0;
+  background:radial-gradient(circle at 35% 32%,#CDBCAB,#9A8672 45%,#453A30);
+  touch-action:none;cursor:grab}
+table{width:100%;border-collapse:collapse}
+td{padding:6px 4px;border-bottom:1px solid var(--line)}
+.tx{direction:ltr;text-align:left;color:var(--muted);margin-top:6px}
+footer{text-align:center;padding:24px;color:var(--muted);font-size:.85rem}
+</style>
+</head>
+<body>
+<header>
+  <h1>Qibla <span style="font-size:.8em;opacity:.8">· القبلة</span></h1>
+  <nav id="nav"></nav>
+</header>
+<main>
+
+<section id="quran">
+  <div class="chips" id="qmodes"></div>
+  <div id="qhome">
+    <input id="qsearch" placeholder="Search chapter name or number">
+    <div id="qlist" style="margin-top:10px"></div>
+  </div>
+  <div id="qreader" style="display:none">
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <button class="ghost" id="qprev">◀</button>
+        <div style="text-align:center">
+          <b id="qtitle" style="font-size:1.2rem"></b><br>
+          <span class="muted" id="qsub"></span>
+        </div>
+        <button class="ghost" id="qnext">▶</button>
+      </div>
+      <div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap">
+        <select id="qlang" style="flex:1;min-width:130px"></select>
+        <select id="qreciter" style="flex:1;min-width:150px"></select>
+        <button class="primary" id="qplayall">▶ Play surah</button>
+        <button class="ghost" id="qback">Chapters</button>
+      </div>
+    </div>
+    <div id="qayahs"></div>
+  </div>
+</section>
+
+<section id="read">
+  <div class="chips" id="rtabs"></div>
+  <div id="rlist"></div>
+  <div id="ritem" style="display:none"></div>
+</section>
+
+<section id="qibla">
+  <p style="text-align:center">Hold your phone flat.<br>Turn until the needle points at the Kaaba.</p>
+  <div id="dial"><span class="kaaba">🕋</span><div id="needle"></div></div>
+  <div class="big" id="qibla-msg">…</div>
+  <p class="muted" style="text-align:center" id="qibla-info"></p>
+  <p style="text-align:center"><button class="primary" id="qibla-enable">Enable compass</button></p>
+</section>
+
+<section id="prayer">
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <b id="ploc">Locating…</b>
+      <button class="ghost" id="plocate">📍 Use my location</button>
+    </div>
+  </div>
+  <div class="card"><table id="ptimes"></table></div>
+  <p class="muted">Muslim World League method, computed on your device. Times are approximate; follow your local mosque.</p>
+</section>
+
+<section id="tasbih">
+  <div class="card row" style="justify-content:space-between">
+    <div><b id="titem"></b><br><span class="muted">tap to change</span></div>
+    <button class="ghost" id="treport">Report</button>
+  </div>
+  <div class="huge" id="tcount">0</div>
+  <div style="text-align:center" id="tstate">Move the bead to begin</div>
+  <div id="bead-track"><div class="string"></div><div id="bead"></div></div>
+  <div style="text-align:center"><button class="ghost" id="tstop">Stop</button></div>
+  <div id="tpicker" style="display:none"></div>
+  <div id="treportbox" style="display:none"></div>
+</section>
+
+</main>
+<div id="sheet"></div>
+<audio id="player"></audio>
+<footer>Qibla web · same data as the Android app · translations: Sahih International & published editions; Telugu/Kannada are AI-generated, labeled as such.</footer>
+
+<script>
+"use strict";
+const $=q=>document.querySelector(q), $$=q=>[...document.querySelectorAll(q)];
+const TONES=["--tone0","--tone1","--tone2","--tone3","--tone4","--tone5","--tone6","--tone7"];
+const tone=i=>getComputedStyle(document.documentElement).getPropertyValue(TONES[i%8]);
+const store={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},
+             set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const LANGS=[["en","English"],["te","తెలుగు · AI"],["hi","हिन्दी"],["ta","தமிழ்"],
+             ["kn","ಕನ್ನಡ · AI"],["de","Deutsch"],["tr","Türkçe"]];
+const EDITIONS={hi:"hi.hindi",ta:"ta.tamil",de:"de.bubenheim",tr:"tr.diyanet"};
+const RECITERS=[["Alafasy_128kbps","Mishary Alafasy"],
+  ["Abdurrahmaan_As-Sudais_192kbps","Al-Sudais"],
+  ["Saood_ash-Shuraym_128kbps","Al-Shuraim"],
+  ["MaherAlMuaiqly128kbps","Al-Muaiqly"]];
+const pad=(n,w)=>String(n).padStart(w,"0");
+const arDigits=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
+async function j(url){const r=await fetch(url);if(!r.ok)throw new Error(r.status);return r.json()}
+
+/* ---------- navigation ---------- */
+const TABS=[["quran","Quran"],["read","Kalimas & Surahs"],["qibla","Qibla"],
+            ["prayer","Prayer"],["tasbih","Tasbih"]];
+const nav=$("#nav");
+TABS.forEach(([id,label],i)=>{const b=document.createElement("button");
+  b.textContent=label;b.onclick=()=>show(id);nav.appendChild(b)});
+function show(id){$$("section").forEach(s=>s.classList.toggle("on",s.id===id));
+  [...nav.children].forEach((b,i)=>b.classList.toggle("on",TABS[i][0]===id));
+  if(id==="prayer")Prayer.init(); if(id==="qibla")Qibla.init();}
+show("quran");
+
+/* ---------- Quran ---------- */
+const Quran={chapters:[],div:null,cur:null,lang:store.get("lang","en"),
+  reciter:store.get("reciter",RECITERS[0][0]),cache:{},mode:0,
+  async boot(){
+    this.chapters=await j("data/chapters.json");
+    this.div=await j("data/divisions.json");
+    const modes=["Surah","Juz","Hizb","Rub'","Manzil"];
+    $("#qmodes").innerHTML=modes.map((m,i)=>
+      `<button class="chip ${i===0?"on":""}" onclick="Quran.setMode(${i},this)">${m}</button>`).join("");
+    $("#qlang").innerHTML=LANGS.map(([c,l])=>
+      `<option value="${c}" ${c===this.lang?"selected":""}>${l}</option>`).join("");
+    $("#qreciter").innerHTML=RECITERS.map(([d,l])=>
+      `<option value="${d}" ${d===this.reciter?"selected":""}>${l}</option>`).join("");
+    $("#qlang").onchange=e=>{this.lang=e.target.value;store.set("lang",this.lang);
+      if(this.cur)this.open(this.cur.number,null)};
+    $("#qreciter").onchange=e=>{this.reciter=e.target.value;store.set("reciter",this.reciter)};
+    $("#qsearch").oninput=()=>this.renderList();
+    $("#qback").onclick=()=>{Audio2.stop();$("#qreader").style.display="none";$("#qhome").style.display="block"};
+    $("#qprev").onclick=()=>this.cur&&this.cur.number>1&&this.open(this.cur.number-1,null);
+    $("#qnext").onclick=()=>this.cur&&this.cur.number<114&&this.open(this.cur.number+1,null);
+    $("#qplayall").onclick=()=>this.cur&&Audio2.playRange(this.cur.number,1,this.cur.numberOfAyahs);
+    this.renderList();
+  },
+  setMode(i,el){this.mode=i;$$("#qmodes .chip").forEach(c=>c.classList.remove("on"));
+    el.classList.add("on");this.renderList()},
+  renderList(){
+    const q=($("#qsearch").value||"").toLowerCase();const box=$("#qlist");
+    if(this.mode===0){
+      box.innerHTML=this.chapters.filter(c=>!q||c.englishName.toLowerCase().includes(q)
+        ||String(c.number)===q||c.englishNameTranslation.toLowerCase().includes(q))
+        .map(c=>`<div class="card row" style="cursor:pointer" onclick="Quran.open(${c.number},null)">
+          <div class="badge" style="background:${tone(c.number-1)}">${c.number}</div>
+          <div style="flex:1"><b>${c.englishName}</b><br>
+          <span class="muted">${c.englishNameTranslation} · ${c.numberOfAyahs} ayahs</span></div>
+          <div class="ar" style="color:${tone(c.number-1)};font-size:20px">${c.name}</div></div>`).join("");
+    }else{
+      const names=Object.fromEntries(this.chapters.map(c=>[c.number,c.englishName]));
+      let list,label;
+      if(this.mode===1){list=this.div.juz;label=d=>`Juz ${d.n} · ${d.pageEnd-d.pageStart+1} pages`}
+      else if(this.mode===2){list=this.div.quarter.filter(x=>(x.n-1)%4===0)
+        .map(x=>({...x,n:(x.n+3)/4}));label=d=>`Hizb ${d.n}`}
+      else if(this.mode===3){list=this.div.quarter;
+        label=d=>`۞ Rub' ${d.n} — Hizb ${Math.ceil(d.n/4)}`}
+      else{list=this.div.manzil;label=d=>`Manzil ${d.n}`}
+      box.innerHTML=list.map(d=>`<div class="card row" style="cursor:pointer"
+          onclick="Quran.open(${d.surah},${d.ayah})">
+        <div class="badge" style="background:${tone(d.n-1)}">${d.n}</div>
+        <div><b>${label(d)}</b><br><span class="muted">Starts at ${names[d.surah]} · Ayah ${d.ayah}</span></div>
+      </div>`).join("");
+    }
+  },
+  async surahData(n){
+    const base=await j(`data/s${pad(n,3)}.json`);
+    let tx=null;
+    if(this.lang==="en")tx=base.ayahs.map(a=>a.en);
+    else if(this.lang==="te"||this.lang==="kn"){
+      try{tx=await j(`data/t_${this.lang}_s${pad(n,3)}.json`)}catch(e){}
+    }else{
+      const key=`ed_${n}_${this.lang}`;
+      if(this.cache[key])tx=this.cache[key];
+      else try{
+        const d=await j(`https://api.alquran.cloud/v1/surah/${n}/editions/${EDITIONS[this.lang]}`);
+        tx=d.data[0].ayahs.map(a=>a.text);this.cache[key]=tx;
+      }catch(e){}
+    }
+    return base.ayahs.map((a,i)=>({...a,tx:tx?tx[i]:null}));
+  },
+  async open(n,atAyah){
+    Audio2.stop();
+    const c=this.chapters.find(x=>x.number===n);this.cur=c;
+    $("#qhome").style.display="none";$("#qreader").style.display="block";
+    $("#qtitle").textContent=c.englishName;
+    $("#qsub").textContent=`${c.number} · ${c.numberOfAyahs} ayahs`;
+    $("#qayahs").innerHTML='<div class="card muted">Loading…</div>';
+    const ayahs=await this.surahData(n);
+    let html="",prevQ=null;
+    for(const a of ayahs){
+      if(a.q&&a.q!==prevQ){
+        const label=(a.m&&(prevQ===null||Math.ceil(prevQ/48)!==Math.ceil(a.q/48)))?null:null;
+        const juzNew=prevQ===null||Math.ceil(prevQ/8)!==Math.ceil(a.q/8);
+        const hizbNew=prevQ===null||Math.ceil(prevQ/4)!==Math.ceil(a.q/4);
+        const txt=juzNew?`جُزْء · Juz ${a.j}`:hizbNew?`حِزْب · Hizb ${Math.ceil(a.q/4)}`
+          :`۞ Rub' ${((a.q-1)%4)+1}`;
+        html+=`<div class="divider"><hr><b>${txt}</b><hr></div>`;prevQ=a.q;
+      }
+      const words=a.ar.split(" ").filter(w=>w)
+        .map((w,i)=>`<span onclick="Words.tap(${n},${a.n},${i},${a.ar.split(" ").filter(x=>x).length})">${w}</span>`).join(" ");
+      html+=`<div class="card" id="ay${a.n}">
+        <div class="row" style="justify-content:space-between">
+          <div class="badge" style="background:${tone(a.n-1)};width:28px;height:28px;font-size:.8rem">${a.n}</div>
+          <button class="ghost" onclick="Audio2.playRange(${n},${a.n},${a.n})">▶</button>
+        </div>
+        <div class="ayah-ar ar">${words}</div>
+        ${a.tx?`<div class="tx">${a.tx}</div>`:""}
+      </div>`;
+    }
+    $("#qayahs").innerHTML=html;
+    if(atAyah)document.getElementById("ay"+atAyah)?.scrollIntoView({behavior:"smooth",block:"center"});
+    else window.scrollTo(0,0);
+  }
+};
+
+/* ---------- audio: ayah recitation via everyayah ---------- */
+const Audio2={queue:[],cur:null,
+  playRange(s,from,to){this.stop();
+    this.queue=[];for(let a=from;a<=to;a++)this.queue.push([s,a]);this.next()},
+  next(){const item=this.queue.shift();if(!item){this.stop();return}
+    const [s,a]=item;this.cur=[s,a];
+    $$(".playing").forEach(e=>e.classList.remove("playing"));
+    const card=document.getElementById("ay"+a);
+    if(card){card.classList.add("playing");card.scrollIntoView({behavior:"smooth",block:"center"})}
+    const p=$("#player");
+    p.src=`https://everyayah.com/data/${Quran.reciter}/${pad(s,3)}${pad(a,3)}.mp3`;
+    p.onended=()=>this.next();p.onerror=()=>this.next();p.play().catch(()=>this.stop());},
+  stop(){const p=$("#player");p.pause();p.removeAttribute("src");this.queue=[];this.cur=null;
+    $$(".playing").forEach(e=>e.classList.remove("playing"))}
+};
+
+/* ---------- word-by-word ---------- */
+const Words={async tap(s,a,i,displayCount){
+  const sheet=$("#sheet");sheet.className="on";
+  sheet.innerHTML='<p class="muted">Loading word…</p>';
+  try{
+    const get=async(ss,aa)=>{const d=await j(
+      `https://api.quran.com/api/v4/verses/by_key/${ss}:${aa}?words=true&language=${
+        {hi:"hi",ta:"ta",tr:"tr"}[Quran.lang]||"en"}&word_fields=audio_url,text_uthmani,char_type_name`);
+      return d.verse.words.filter(w=>w.char_type_name!=="end")};
+    let words=await get(s,a);
+    const off=Math.max(0,displayCount-words.length);
+    const w=i<off?(await get(1,1))[i]:words[i-off];
+    if(!w)throw 0;
+    sheet.innerHTML=`<div class="big-ar ar">${w.text_uthmani}</div>
+      <div><b>${w.transliteration?.text||""}</b></div>
+      <div style="font-size:1.2rem;margin:6px 0">${w.translation?.text||""}</div>
+      <p class="muted">Meaning · ${w.translation?.language_name||""} · real reciter audio</p>
+      ${w.audio_url?`<button class="primary" onclick="new Audio('https://audio.qurancdn.com/${w.audio_url}').play()">🔊 Hear this word</button>`:""}
+      <p><button class="ghost" onclick="document.getElementById('sheet').className=''">Close</button></p>`;
+    if(w.audio_url)new Audio("https://audio.qurancdn.com/"+w.audio_url).play().catch(()=>{});
+  }catch(e){sheet.innerHTML='<p>Word data unavailable.</p><p><button class="ghost" onclick="document.getElementById(\'sheet\').className=\'\'">Close</button></p>'}
+}};
+
+/* ---------- Kalimas & Surahs ---------- */
+const RANGES={surah_fatihah:[1,1,7],surah_kursi:[2,255,255],surah_ikhlas:[112,1,4],
+  surah_falaq:[113,1,5],surah_nas:[114,1,6],surah_kawthar:[108,1,3],
+  surah_kafirun:[109,1,6],surah_asr:[103,1,3],surah_quraysh:[106,1,4],
+  surah_baqarah_end:[2,285,286]};
+const Read={data:null,tab:0,
+  async boot(){this.data=await j("data/content.json");
+    $("#rtabs").innerHTML=["Kalimas","Surahs"].map((t,i)=>
+      `<button class="chip ${i===0?"on":""}" onclick="Read.setTab(${i},this)">${t}</button>`).join("");
+    this.render()},
+  setTab(i,el){this.tab=i;$$("#rtabs .chip").forEach(c=>c.classList.remove("on"));
+    el.classList.add("on");$("#ritem").style.display="none";$("#rlist").style.display="block";this.render()},
+  render(){const items=this.tab===0?this.data.kalimas:this.data.surahs;
+    $("#rlist").innerHTML=items.map((k,i)=>
+      `<div class="card" style="cursor:pointer;background:linear-gradient(120deg,${tone(i)},${tone(i)}CC);color:#fff"
+        onclick="Read.open(${this.tab},${i})">
+        <div class="row"><div class="badge" style="background:rgba(255,255,255,.25)">${k.number}</div>
+        <div><b style="font-size:1.15rem">${k.name}</b><br><span style="opacity:.85">${k.meaning}</span></div></div>
+      </div>`).join("")},
+  open(tab,i){const k=(tab===0?this.data.kalimas:this.data.surahs)[i];
+    $("#rlist").style.display="none";const box=$("#ritem");box.style.display="block";
+    const r=RANGES[k.key];
+    box.innerHTML=`<div class="card" style="background:linear-gradient(120deg,${tone(i)},${tone(i)}CC);color:#fff;text-align:center">
+        <div style="font-family:Amiri;font-size:2rem">${k.numeral}</div>
+        <b style="font-size:1.3rem">${k.name}</b><br><span style="opacity:.85">${k.meaning}</span><br>
+        ${r?`<button class="primary" style="margin-top:8px;background:rgba(255,255,255,.25)"
+           onclick="Audio2.playRange(${r[0]},${r[1]},${r[2]})">▶ Listen (${$("#qreciter").selectedOptions[0]?.text||"reciter"})</button>`
+         :`<button class="primary" style="margin-top:8px;background:rgba(255,255,255,.25)"
+           onclick="new Audio('audio/${k.key}.kareem.mp3').play()">▶ Listen</button>`}
+      </div>
+      <div class="card ar" style="font-size:26px;line-height:2.1;text-align:center">${k.arabic}</div>
+      ${k.note?`<div class="card" style="border-color:${tone(i)}">🌟 ${k.note}</div>`:""}
+      <div class="card"><b style="color:${tone(i)}">HOW TO SAY IT</b><br>${k.transliteration}</div>
+      <div class="card"><b style="color:${tone(i)}">WHAT IT MEANS</b><br>${k.translation}</div>
+      <button class="ghost" onclick="Audio2.stop();this.parentNode.style.display='none';document.getElementById('rlist').style.display='block'">← Back</button>`;
+    window.scrollTo(0,0)}
+};
+
+/* ---------- Qibla ---------- */
+const Qibla={bearing:null,started:false,
+  init(){if(this.bearing===null)navigator.geolocation?.getCurrentPosition(
+      p=>this.setPos(p.coords.latitude,p.coords.longitude),
+      ()=>{$("#qibla-info").textContent="Location unavailable — using Makkah direction demo."});
+    $("#qibla-enable").onclick=()=>this.start()},
+  setPos(lat,lon){
+    const KA=21.422487*Math.PI/180,KO=39.826206*Math.PI/180;
+    const la=lat*Math.PI/180,dl=KO-lon*Math.PI/180;
+    const y=Math.sin(dl)*Math.cos(KA),
+          x=Math.cos(la)*Math.sin(KA)-Math.sin(la)*Math.cos(KA)*Math.cos(dl);
+    this.bearing=(Math.atan2(y,x)*180/Math.PI+360)%360;
+    $("#qibla-info").textContent=`Qibla: ${Math.round(this.bearing)}° from North`;
+    $("#qibla-msg").textContent="Enable the compass, then turn";},
+  async start(){if(this.started||this.bearing===null)return;
+    if(window.DeviceOrientationEvent?.requestPermission){
+      try{if(await DeviceOrientationEvent.requestPermission()!=="granted")return}catch(e){return}}
+    this.started=true;$("#qibla-enable").style.display="none";
+    const handler=e=>{
+      let heading=e.webkitCompassHeading??(e.absolute?360-e.alpha:null);
+      if(heading==null)return;
+      const delta=((this.bearing-heading+540)%360)-180;
+      $("#needle").style.transform=`rotate(${delta}deg)`;
+      const hit=Math.abs(delta)<6;
+      $("#dial").classList.toggle("hit",hit);
+      $("#qibla-msg").textContent=hit?"YOU ARE FACING THE QIBLA ✓"
+        :delta>0?`TURN RIGHT ${Math.round(Math.abs(delta))}°`:`TURN LEFT ${Math.round(Math.abs(delta))}°`;
+      if(hit&&navigator.vibrate&&!this._v){navigator.vibrate(80);this._v=true}
+      if(!hit)this._v=false;};
+    window.addEventListener("deviceorientationabsolute",handler);
+    window.addEventListener("deviceorientation",handler);}
+};
+
+/* ---------- Prayer times (MWL, computed locally) ---------- */
+const Prayer={done:false,
+  init(){if(this.done)return;this.done=true;
+    $("#plocate").onclick=()=>this.locate();this.locate()},
+  locate(){navigator.geolocation?.getCurrentPosition(
+    p=>this.render(p.coords.latitude,p.coords.longitude),
+    ()=>{$("#ploc").textContent="Allow location to compute prayer times."})},
+  render(lat,lon){
+    $("#ploc").textContent=`${lat.toFixed(3)}, ${lon.toFixed(3)}`;
+    const d=new Date(),rad=Math.PI/180;
+    const N=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);
+    const B=2*Math.PI*(N-81)/364;
+    const eot=9.87*Math.sin(2*B)-7.53*Math.cos(B)-1.5*Math.sin(B); // minutes
+    const decl=23.45*Math.sin(2*Math.PI*(284+N)/365)*rad;
+    const tzOff=-d.getTimezoneOffset()/60;
+    const noon=12+tzOff-lon/15-eot/60;
+    const ha=(angle,dir)=>{ // hour angle for sun altitude -angle
+      const cosH=(Math.sin(-angle*rad)-Math.sin(lat*rad)*Math.sin(decl))
+                 /(Math.cos(lat*rad)*Math.cos(decl));
+      if(cosH<-1||cosH>1)return null;
+      return dir*Math.acos(cosH)/(15*rad)};
+    const asrAngle=-Math.atan(1/(1+Math.tan(Math.abs(lat*rad-decl))))/rad;
+    const t={Fajr:noon+ha(18,-1),Sunrise:noon+ha(0.833,-1),Dhuhr:noon+2/60,
+      Asr:noon+ha(asrAngle,1),Maghrib:noon+ha(0.833,1),Isha:noon+ha(17,1)};
+    const fmt=h=>{if(h==null)return"—";h=(h+24)%24;
+      return `${pad(Math.floor(h),2)}:${pad(Math.floor(h%1*60),2)}`};
+    const nowH=d.getHours()+d.getMinutes()/60;
+    let next=Object.entries(t).filter(([k,v])=>k!=="Sunrise"&&v>nowH)[0]?.[0];
+    $("#ptimes").innerHTML=Object.entries(t).map(([k,v])=>
+      `<tr ${k===next?'style="font-weight:700;color:var(--accent)"':""}>
+       <td>${k===next?"➤ ":""}${k}</td><td style="text-align:right">${fmt(v)}</td></tr>`).join("")}
+};
+
+/* ---------- Tasbih ---------- */
+const Tasbih={sel:null,phase:"ready",
+  boot(){const all=[...Read.data.surahs,...Read.data.kalimas];
+    this.items=all;this.sel=all[0];
+    $("#titem").textContent=this.sel.name;
+    $("#titem").parentNode.onclick=()=>this.picker();
+    $("#tstop").onclick=()=>{Audio2.stop();this.phase="ready";this.ui()};
+    $("#treport").onclick=()=>this.report();
+    this.initBead();this.ui()},
+  today(){return new Date().toISOString().slice(0,10)},
+  counts(){return store.get("tasbih_"+this.today(),{})},
+  ui(){const c=this.counts()[this.sel.key]||0;$("#tcount").textContent=c;
+    $("#tstate").textContent=this.phase==="ready"?"Move the bead to begin"
+      :this.phase==="playing"?"Reciting… listen along"
+      :"Completed ✓ — move the bead to count and continue"},
+  moved(){navigator.vibrate?.(40);
+    if(this.phase==="playing")return;
+    if(this.phase==="await"){const c=this.counts();
+      c[this.sel.key]=(c[this.sel.key]||0)+1;store.set("tasbih_"+this.today(),c)}
+    this.playOnce()},
+  playOnce(){this.phase="playing";this.ui();
+    const r=RANGES[this.sel.key];
+    if(r){Audio2.playRange(r[0],r[1],r[2]);
+      const p=$("#player");const prev=p.onended;
+      const watch=()=>{if(Audio2.queue.length===0){p.onended=()=>{this.phase="await";this.ui()}}
+        else p.onended=()=>{Audio2.next();watch()}};watch();}
+    else{const a=new Audio(`audio/${this.sel.key}.kareem.mp3`);
+      a.onended=()=>{this.phase="await";this.ui()};a.play().catch(()=>{this.phase="ready";this.ui()})}},
+  picker(){Audio2.stop();this.phase="ready";
+    const box=$("#tpicker");box.style.display="block";
+    box.innerHTML=this.items.map((k,i)=>
+      `<div class="card" style="cursor:pointer" onclick="Tasbih.pick(${i})"><b>${k.name}</b>
+       <span class="muted">· ${k.meaning}</span></div>`).join("")},
+  pick(i){this.sel=this.items[i];$("#titem").textContent=this.sel.name;
+    $("#tpicker").style.display="none";this.phase="ready";this.ui()},
+  report(){const box=$("#treportbox");box.style.display="block";
+    const names=Object.fromEntries(this.items.map(k=>[k.key,k.name]));
+    let html="";
+    for(let d=0;d<7;d++){const day=new Date(Date.now()-d*864e5).toISOString().slice(0,10);
+      const c=store.get("tasbih_"+day,null);if(!c)continue;
+      html+=`<div class="card"><b>${d===0?"Today":day}</b><table>${
+        Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([k,n])=>
+          `<tr><td>${names[k]||k}</td><td style="text-align:right;color:var(--gold)"><b>×${n}</b></td></tr>`).join("")
+      }</table></div>`}
+    box.innerHTML=(html||'<div class="card muted">No recitations yet.</div>')+
+      '<button class="ghost" onclick="this.parentNode.style.display=\'none\'">Close</button>'},
+  initBead(){const bead=$("#bead"),track=$("#bead-track");let startX=null,x=0;
+    const max=()=>track.clientWidth-bead.clientWidth;
+    bead.addEventListener("pointerdown",e=>{startX=e.clientX-x;bead.setPointerCapture(e.pointerId)});
+    bead.addEventListener("pointermove",e=>{if(startX===null)return;
+      x=Math.min(max(),Math.max(0,e.clientX-startX));
+      bead.style.left=x+"px"});
+    const end=()=>{if(startX===null)return;startX=null;
+      if(x>max()*0.55)this.moved();
+      x=0;bead.style.transition="left .25s";bead.style.left="0px";
+      setTimeout(()=>bead.style.transition="",260)};
+    bead.addEventListener("pointerup",end);bead.addEventListener("pointercancel",end)}
+};
+
+/* ---------- boot ---------- */
+(async()=>{
+  await Quran.boot();
+  await Read.boot();
+  Tasbih.boot();
+})().catch(e=>{document.body.insertAdjacentHTML("beforeend",
+  `<div class="card" style="margin:16px">Failed to load: ${e}</div>`)});
+</script>
+</body>
+</html>
